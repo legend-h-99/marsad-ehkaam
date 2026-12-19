@@ -10,6 +10,7 @@ const manifest = {version:1, file:'ads-0123456789abcdef.json', complete:true, re
 const messages = [];
 const self = {location:{href:'https://example.github.io/project/search-worker.js'},postMessage:m=>messages.push(m)};
 const context = vm.createContext({self, URL, Date, fetch:async url=>({ok:true,json:async()=>JSON.parse(JSON.stringify(String(url).endsWith('manifest.json')?manifest:entries))})});
+context.importScripts=(name)=>vm.runInContext(fs.readFileSync('public/'+name,'utf8'),context);
 vm.runInContext(fs.readFileSync('public/search-worker.js','utf8'),context);
 async function send(data) { await self.onmessage({data}); return JSON.parse(JSON.stringify(messages.pop())); }
 (async()=>{

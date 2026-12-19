@@ -3,7 +3,7 @@ let current = 1, request = 0, ready = false, refreshing = false, manifest = null
 const initial = new URLSearchParams(location.search);
 $('#q').value = initial.get('q') || '';
 function el(tag, text, cls) { const n = document.createElement(tag); n.textContent = text; if(cls) n.className = cls; return n; }
-const worker = new Worker('search-worker.js');
+const worker = new Worker('search-worker.js?v=2');
 function search() {
   if (!ready) { if (!refreshing) initialize(); return; }
   const id = ++request;

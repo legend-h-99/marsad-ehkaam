@@ -1,3 +1,4 @@
+importScripts('analytics.js');
 let records = [], searches = [], manifest = null;
 const normalize = s => String(s || '').replace(/[\u064b-\u065f\u0670ـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim().toLowerCase();
 self.onmessage = async ({data}) => {
@@ -17,6 +18,16 @@ self.onmessage = async ({data}) => {
       }
       manifest = next;
       self.postMessage({type:'ready', manifest});
+    } else if (data.type === 'catalog' && manifest) {
+      const regionId=manifest.regions.indexOf(data.region);
+      const cityNames=new Set(), months=new Set();
+      for(const row of records){
+        months.add(row[5].slice(0,7));
+        if(!data.region||row[2]===regionId)cityNames.add(row[3]);
+      }
+      self.postMessage({type:'catalog',id:data.id,cities:[...cityNames].sort((a,b)=>a.localeCompare(b,'ar')),months:[...months].sort().reverse()});
+    } else if (data.type === 'analytics' && manifest) {
+      self.postMessage({type:'analytics',id:data.id,stats:aggregateAds(records,manifest,data.filters)});
     } else if (data.type === 'search' && manifest) {
       const terms = normalize(data.q).split(' ').filter(Boolean);
       const region = manifest.regions.indexOf(data.region);
