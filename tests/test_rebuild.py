@@ -9,7 +9,7 @@ from scripts.rebuild_site import reuse_snapshot
 
 class RebuildTests(unittest.TestCase):
     def fixture(self,age=0):
-        payload=json.dumps([[7,'أحمد المالكي',0,'الطائف',100,'1448-07-08','1448-08-08',28]],ensure_ascii=False).encode()
+        payload=json.dumps([[7,'أحمد المالكي',0,'الطائف',100,'1448-07-08','1448-08-08',28,1]],ensure_ascii=False).encode()
         manifest={'version':1,'file':'ads-'+hashlib.sha256(payload).hexdigest()[:16]+'.json','count':1,'regions':['مكة المكرمة'],'generatedAt':(datetime.now(timezone.utc)-timedelta(hours=age)).isoformat(),'complete':True}
         return manifest,payload
     def test_rebuild_preserves_data_timestamp(self):

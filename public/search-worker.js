@@ -1,4 +1,4 @@
-importScripts('analytics.js');
+importScripts('analytics.js?v=4');
 let records = [], searches = [], manifest = null;
 const normalize = s => String(s || '').replace(/[\u064b-\u065f\u0670ـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim().toLowerCase();
 self.onmessage = async ({data}) => {

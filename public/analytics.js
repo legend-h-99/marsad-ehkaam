@@ -10,6 +10,7 @@ function aggregateAds(rows, manifest, filters = {}) {
   ];
   const cities = new Map(), regions = new Map(), dates = new Map();
   const buckets = areaRanges.map(range=>({...range,count:0}));
+  const types=['1','2','other','unknown'].map(id=>({id,count:0,totalArea:0,knownArea:0}));
   let count=0,totalArea=0,knownArea=0;
   for (const row of rows) {
     if(filters.region && row[2] !== regionId) continue;
@@ -19,6 +20,11 @@ function aggregateAds(rows, manifest, filters = {}) {
     const area=Number(row[4]), valid=Number.isFinite(area)&&area>0;
     const bucket=valid?areaRanges.findIndex(range=>range.min!==null&&area>=range.min&&area<range.max):4;
     if(filters.area && areaRanges[bucket].id !== filters.area) continue;
+    const code=String(row[8]??'').trim();
+    const type=types[code==='1'?0:code==='2'?1:code?2:3];
+    if(filters.type && filters.type!==type.id) continue;
+    type.count++;
+    if(valid){type.totalArea+=area;type.knownArea++;}
     count++;
     if(valid){totalArea+=area;knownArea++;}
     buckets[bucket].count++;
@@ -32,7 +38,7 @@ function aggregateAds(rows, manifest, filters = {}) {
   }
   const cityRows=[...cities.values()].sort((a,b)=>b.count-a.count||a.city.localeCompare(b.city,'ar'));
   const regionRows=[...regions].map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'ar'));
-  return {count,totalArea,knownArea,unknownArea:count-knownArea,averageArea:knownArea?totalArea/knownArea:null,
+  return {types,count,totalArea,knownArea,unknownArea:count-knownArea,averageArea:knownArea?totalArea/knownArea:null,
     cityCount:cityRows.length,regionCount:regionRows.length,regionRows,cityRows,
     dateRows:[...dates].sort(([a],[b])=>a.localeCompare(b)).map(([date,count])=>({date,count})),
     buckets:buckets.map(({id,label,count})=>({id,label,count}))};

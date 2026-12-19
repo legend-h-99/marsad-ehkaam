@@ -21,3 +21,8 @@ r=aggregateAds(rows,manifest,{area:'unknown'});assert.equal(r.count,2);assert.eq
 r=aggregateAds(rows,manifest,{day:'1448-06-21'});assert.equal(r.count,1);
 r=aggregateAds(rows,manifest,{region:'غير موجودة'});assert.equal(r.count,0);assert.equal(r.cityCount,0);assert.equal(r.averageArea,null);
 console.log('Analytics: counts, same-named cities, repeated names, area boundaries, unknown areas, dates and combined filters passed');
+const typed=rows.map((row,i)=>[...row,'',0,[1,2,3,null,2,1][i]]);
+const distribution=aggregateAds(typed,manifest);
+assert.deepEqual(distribution.types.map(t=>[t.count,t.totalArea,t.knownArea]),[[2,100,1],[2,500,1],[1,1000,1],[1,5000,1]]);
+assert.equal(aggregateAds(typed,manifest,{type:'2',area:'unknown'}).count,1);
+assert.equal(aggregateAds(rows,manifest).types[3].count,rows.length);

@@ -34,7 +34,7 @@ def reuse_snapshot(output=ROOT/'dist'):
     rows=json.loads(payload)
     if not isinstance(rows,list) or len(rows)!=manifest['count'] or not rows:
         raise ValueError('Snapshot count mismatch')
-    if any(not isinstance(row,list) or len(row)!=8 or type(row[0]) is not int or type(row[2]) is not int or not 0<=row[2]<len(manifest['regions']) for row in rows):
+    if any(not isinstance(row,list) or len(row)!=9 or type(row[0]) is not int or type(row[2]) is not int or not 0<=row[2]<len(manifest['regions']) for row in rows):
         raise ValueError('Invalid snapshot rows')
     if len({row[0] for row in rows})!=len(rows):
         raise ValueError('Duplicate snapshot IDs')

@@ -98,7 +98,8 @@ def build(items, output):
     items.sort(key=lambda item: (item['publishingDate'], item['requestId']), reverse=True)
     rows = [[item['requestId'], item['ownerName'].strip(), region_ids[item['regionName']],
              item['cityName'], item.get('area', 0), item['publishingDate'].split('T')[0],
-             item['adsEndDate'].split('T')[0], item.get('remainingDays', 0)] for item in items]
+             item['adsEndDate'].split('T')[0], item.get('remainingDays', 0),
+             item.get('realEstateType')] for item in items]
     payload = json.dumps(rows, ensure_ascii=False, separators=(',', ':')).encode()
     digest = hashlib.sha256(payload).hexdigest()[:16]
     filename = f'ads-{digest}.json'
