@@ -1,0 +1,42 @@
+name: Update Ehkaam ads and publish Pages
+on:
+  workflow_dispatch:
+  schedule:
+    # 04:17 Saudi Arabia (UTC+3), every day.
+    - cron: '17 1 * * *'
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: marsad-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify synchronization safeguards
+        run: python -m unittest discover -s tests
+      - name: Fetch every published ad and build the site
+        run: python scripts/build_site.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy verified complete snapshot
+        id: deployment
+        uses: actions/deploy-pages@v4

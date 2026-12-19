@@ -1,0 +1,8 @@
+__pycache__/
+data/*.sqlite*
+.DS_Store
+dist/
+dist.building/
+.cache/
+.playwright-mcp/
+marsad-desktop.png
