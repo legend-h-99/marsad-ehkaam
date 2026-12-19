@@ -6,6 +6,8 @@ on:
     - cron: '17 1 * * *'
   push:
     branches: [main]
+    paths-ignore:
+      - status/**
 permissions:
   contents: read
   pages: write
@@ -17,21 +19,39 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      metadata: ${{ steps.metadata.outputs.content }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Verify synchronization safeguards
-        run: python -m unittest discover -s tests
+        run: |
+          python -m unittest discover -s tests
+          node tests/search-worker.test.cjs
       - name: Fetch every published ad and build the site
         run: python scripts/build_site.py
+      - name: Capture update metadata
+        id: metadata
+        run: |
+          python - <<'PYCODE'
+          import base64, os
+          from pathlib import Path
+          content = base64.b64encode(Path('dist/data/manifest.json').read_bytes()).decode()
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f'content={content}\n')
+          PYCODE
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
   deploy:
     needs: build
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -40,3 +60,12 @@ jobs:
       - name: Deploy verified complete snapshot
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Record successful update and keep daily schedules active
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPDATE_CONTENT: ${{ needs.build.outputs.metadata }}
+        run: |
+          record_sha=$(gh api "repos/$GITHUB_REPOSITORY/contents/status/latest.json" --jq .sha 2>/dev/null || true)
+          jq -n --arg content "$UPDATE_CONTENT" --arg sha "$record_sha" \
+            '{message:"Record completed daily update [skip ci]",content:$content,branch:"main"} + (if $sha != "" then {sha:$sha} else {} end)' \
+            | gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/status/latest.json" --input - > /dev/null

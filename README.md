@@ -35,6 +35,7 @@ python3 scripts/build_site.py --cache .cache/initial-import
 
 ```sh
 python3 -m unittest discover -s tests
+node tests/search-worker.test.cjs
 node --check public/app.js
 node --check public/search-worker.js
 ```
@@ -46,4 +47,4 @@ node --check public/search-worker.js
 - [التواصل مع إحكام](https://ehkaam.sa/contact-us)
 - خدمة البيانات العامة التي تستعملها الصفحة: `https://services.ehkaam.sa/api/app/adsAppServices/adsList`
 
-مرصد منصة مستقلة لا تتبع إحكام. وتتيح GitHub Pages الاستضافة المجانية من مستودع عام. قد يوقف GitHub الجداول في المستودعات العامة عند انعدام نشاط المستودع فترة طويلة؛ راجع تبويب Actions إذا توقف تاريخ التحديث عن التقدم.
+مرصد منصة مستقلة لا تتبع إحكام. وتتيح GitHub Pages الاستضافة المجانية من مستودع عام. تسجل مهمة النشر الناجحة ملف `status/latest.json` في المستودع لإثبات وقت التحديث والحفاظ على نشاطه. راجع تبويب Actions إذا توقف تاريخ التحديث عن التقدم.
