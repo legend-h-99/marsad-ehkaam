@@ -2,8 +2,8 @@ name: Update Ehkaam ads and publish Pages
 on:
   workflow_dispatch:
   schedule:
-    # 04:17 Saudi Arabia (UTC+3), every day.
-    - cron: '17 1 * * *'
+    # Every hour, on the hour.
+    - cron: '0 * * * *'
   push:
     branches: [main]
     paths-ignore:
