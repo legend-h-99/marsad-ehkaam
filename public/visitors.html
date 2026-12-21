@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الزوار | مرصد إعلانات إحكام</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
+<style>
+.visitors-page main{max-width:1120px}
+.visitors-hero{padding:40px 0 20px}
+.visitors-hero h1{font-size:28px;margin:0 0 6px}
+.visitors-hero p{color:var(--muted);font-size:12px;margin:0}
+.gate{background:white;border:1px solid var(--line);border-radius:13px;padding:24px 28px;margin:20px 0;max-width:520px}
+.gate label{display:block;margin:14px 0 6px}
+.gate input{width:100%;background:#f8f9f6;border:1px solid var(--line);border-radius:6px;padding:11px 13px}
+.gate .row{display:flex;gap:10px;margin-top:16px}
+.gate button{background:var(--green);color:#fff;border:0;border-radius:6px;padding:11px 18px;cursor:pointer;font-size:13px}
+.gate .ghost{background:#eef1e9;color:var(--green)}
+.gate p.hint{font-size:11px;color:var(--muted);line-height:1.9;margin-top:10px}
+.panels{display:grid;gap:24px;padding:10px 0 50px}
+.panel{background:white;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line)}
+.panel-head h2{font-size:15px;margin:0}
+.panel-head a{font-size:11px;color:var(--muted)}
+.panel iframe{width:100%;height:900px;border:0;display:block}
+.toolbar{display:flex;justify-content:flex-end;padding:10px 20px 0}
+.toolbar button{font-size:11px;background:#eef1e9;color:var(--green);border:0;border-radius:6px;padding:7px 12px;cursor:pointer}
+</style>
+</head>
+<body class="dashboard-page visitors-page">
+<header><a class="brand" href="./">◈ <span>مرصد<small>إعلانات إحكام</small></span></a><nav><a href="./">الإعلانات</a><a href="dashboard.html">الإحصائيات</a></nav><span class="independent">صفحة خاصة</span></header>
+<main>
+<section class="visitors-hero"><div class="eyebrow"><i></i> خاصة بك، لا تظهر في روابط الموقع</div><h1>إحصائيات الزوار الحية</h1><p>لوحة GoatCounter مباشرة لكل من GitHub Pages و Cloudflare Pages — تحدّث نفسها تلقائيًا.</p></section>
+
+<section id="gate" class="gate">
+<h3 style="margin:0 0 4px">أدخل التوكنات السرية مرة واحدة</h3>
+<p class="hint">تُحفظ في متصفحك فقط (localStorage) ولا تُرسل لأي مكان آخر. تجدها في إعدادات كل موقع على GoatCounter تحت "Secret token".</p>
+<label for="tok-main">توكن marsad1 (GitHub Pages)</label>
+<input id="tok-main" type="text" placeholder="الصق التوكن السري هنا" autocomplete="off">
+<label for="tok-cf">توكن marsad1-cf (Cloudflare Pages)</label>
+<input id="tok-cf" type="text" placeholder="الصق التوكن السري هنا" autocomplete="off">
+<div class="row">
+<button id="save-tokens">حفظ وعرض الإحصائيات</button>
+<button id="clear-tokens" class="ghost" type="button">مسح التوكنات المحفوظة</button>
+</div>
+</section>
+
+<section id="panels" class="panels" hidden>
+<div class="panel">
+<div class="panel-head"><h2>GitHub Pages — marsad1</h2><a href="#" id="open-main" target="_blank" rel="noopener">فتح في تبويب جديد ↗</a></div>
+<iframe id="frame-main" loading="lazy" title="إحصائيات GitHub Pages"></iframe>
+</div>
+<div class="panel">
+<div class="panel-head"><h2>Cloudflare Pages — marsad1-cf</h2><a href="#" id="open-cf" target="_blank" rel="noopener">فتح في تبويب جديد ↗</a></div>
+<iframe id="frame-cf" loading="lazy" title="إحصائيات Cloudflare Pages"></iframe>
+</div>
+<div class="toolbar"><button id="edit-tokens">تعديل التوكنات</button></div>
+</section>
+</main>
+<script>
+(function(){
+  var LS_MAIN = 'marsad_goatcounter_token_main';
+  var LS_CF = 'marsad_goatcounter_token_cf';
+  var gate = document.getElementById('gate');
+  var panels = document.getElementById('panels');
+  var tokMain = document.getElementById('tok-main');
+  var tokCf = document.getElementById('tok-cf');
+
+  function buildUrl(site, token){
+    return 'https://' + site + '.goatcounter.com/?access-token=' + encodeURIComponent(token) + '&hideui=1';
+  }
+
+  function show(mainToken, cfToken){
+    document.getElementById('frame-main').src = buildUrl('marsad1', mainToken);
+    document.getElementById('open-main').href = buildUrl('marsad1', mainToken);
+    document.getElementById('frame-cf').src = buildUrl('marsad1-cf', cfToken);
+    document.getElementById('open-cf').href = buildUrl('marsad1-cf', cfToken);
+    gate.hidden = true;
+    panels.hidden = false;
+  }
+
+  var savedMain = localStorage.getItem(LS_MAIN);
+  var savedCf = localStorage.getItem(LS_CF);
+  if (savedMain && savedCf) show(savedMain, savedCf);
+
+  document.getElementById('save-tokens').addEventListener('click', function(){
+    var m = tokMain.value.trim();
+    var c = tokCf.value.trim();
+    if (!m || !c) { alert('أدخل التوكنين قبل الحفظ.'); return; }
+    localStorage.setItem(LS_MAIN, m);
+    localStorage.setItem(LS_CF, c);
+    show(m, c);
+  });
+
+  document.getElementById('clear-tokens').addEventListener('click', function(){
+    localStorage.removeItem(LS_MAIN);
+    localStorage.removeItem(LS_CF);
+    tokMain.value = '';
+    tokCf.value = '';
+    panels.hidden = true;
+    gate.hidden = false;
+  });
+
+  document.getElementById('edit-tokens').addEventListener('click', function(){
+    tokMain.value = localStorage.getItem(LS_MAIN) || '';
+    tokCf.value = localStorage.getItem(LS_CF) || '';
+    panels.hidden = true;
+    gate.hidden = false;
+  });
+})();
+</script>
+</body>
+</html>
