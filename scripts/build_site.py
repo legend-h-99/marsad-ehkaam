@@ -41,7 +41,11 @@ def fetch(offset):
             return validate_page(json.loads(result.stdout), offset)
         except (subprocess.SubprocessError, ValueError) as exc:
             last = exc
-            print(f'Page {offset}: attempt {attempt + 1} failed: {str(exc)[:160]}', flush=True)
+            stderr = getattr(exc, 'stderr', None)
+            detail = stderr.decode('utf-8', errors='replace').strip() if isinstance(stderr, bytes) else str(stderr or exc)
+            print(f'Page {offset}: attempt {attempt + 1} failed: {detail[:500]}', flush=True)
+            if isinstance(exc, subprocess.CalledProcessError) and any(f'error: {code}' in detail for code in (400, 401, 403, 404, 429)):
+                raise RuntimeError(f'Source rejected page {offset}: {detail[:500]}') from exc
             if attempt < 4:
                 time.sleep(min(2 ** (attempt + 1), 20))
     raise RuntimeError(f'Could not fetch page {offset}: {last}')
