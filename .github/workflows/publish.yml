@@ -37,9 +37,13 @@ jobs:
           node tests/analytics.test.cjs
       - name: Fetch every published ad and build the site
         if: github.event_name != 'push'
+        env:
+          EHKAAM_ACCESS_TOKEN: ${{ secrets.EHKAAM_ACCESS_TOKEN }}
         run: python scripts/build_site.py
       - name: Rebuild interface with verified recent data
         if: github.event_name == 'push'
+        env:
+          EHKAAM_ACCESS_TOKEN: ${{ secrets.EHKAAM_ACCESS_TOKEN }}
         run: python scripts/rebuild_site.py
       - name: Capture update metadata
         id: metadata

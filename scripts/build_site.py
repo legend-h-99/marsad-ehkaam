@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -28,14 +29,20 @@ def validate_page(data, offset, size=SIZE):
     return data
 
 def fetch(offset):
+    token = os.environ.get('EHKAAM_ACCESS_TOKEN', '').strip()
+    if not token:
+        raise RuntimeError('Ehkaam requires authentication. Configure the EHKAAM_ACCESS_TOKEN repository secret with an authorized Bearer access token; no data was published.')
+    if any(character in token for character in ('\r', '\n')):
+        raise ValueError('EHKAAM_ACCESS_TOKEN must be a single-line access token')
     last = None
     for attempt in range(5):
         try:
             result = subprocess.run(
                 ['curl', '--fail', '--silent', '--show-error', '--compressed',
                  '--connect-timeout', '20', '--max-time', '120',
-                 '--header', 'Accept: application/json',
+                 '--header', 'Accept: application/json', '--header', '@-',
                  f'{SOURCE}?skipCount={offset}&maxResultCount={SIZE}'],
+                input=f'Authorization: Bearer {token}\n'.encode(),
                 capture_output=True, check=True, timeout=130,
             )
             return validate_page(json.loads(result.stdout), offset)
@@ -44,6 +51,8 @@ def fetch(offset):
             stderr = getattr(exc, 'stderr', None)
             detail = stderr.decode('utf-8', errors='replace').strip() if isinstance(stderr, bytes) else str(stderr or exc)
             print(f'Page {offset}: attempt {attempt + 1} failed: {detail[:500]}', flush=True)
+            if isinstance(exc, subprocess.CalledProcessError) and 'error: 401' in detail:
+                raise RuntimeError('Ehkaam rejected the access token (HTTP 401). Renew EHKAAM_ACCESS_TOKEN through the authorized authentication flow; the previous deployment was retained.') from None
             if isinstance(exc, subprocess.CalledProcessError) and any(f'error: {code}' in detail for code in (400, 401, 403, 404, 429)):
                 raise RuntimeError(f'Source rejected page {offset}: {detail[:500]}') from exc
             if attempt < 4:
