@@ -40,8 +40,7 @@ function render(data){
   $('#metric-average').textContent=stats.averageArea===null?'—':fmt(stats.averageArea,1);$('#metric-average').title=stats.averageArea===null?'لا توجد مساحات معلومة':'متر مربع';
   $('#metric-area-note').textContent='م² · '+fmt(stats.unknownArea)+' إعلان بمساحة غير معلومة';
   $('#area-known').textContent=fmt(stats.knownArea);$('#stats-empty').hidden=stats.count>0;
-  const stale=Date.now()-Date.parse(manifest.generatedAt)>36*3600000;
-  $('#dashboard-notice').textContent=stale?'مضى أكثر من يوم ونصف على آخر تحديث. تخص الأرقام الفهرس المحفوظ؛ راجع المصدر لأحدث الإعلانات.':'الأرقام حسب آخر فهرس مكتمل؛ تتغير الرسوم جميعها بحسب اختياراتك.';
+  $('#dashboard-notice').textContent='المزامنة مع إحكام متوقفة. تخص الأرقام آخر نسخة منشورة، وتاريخ تحديثها: '+$('#dashboard-updated').textContent+' بتوقيت السعودية. راجع إحكام لأحدث الإعلانات.';
   const leading=stats.regionRows[0],peak=[...stats.dateRows].sort((a,b)=>b.count-a.count)[0];
   $('#insight-region').textContent=leading?.name||'لا توجد نتائج';
   $('#insight-region-note').textContent=leading?fmt(leading.count)+' إعلان · '+percentage(leading.count,stats.count)+' من المعروض':'غيّر المرشحات لعرض البيانات.';

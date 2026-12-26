@@ -58,12 +58,12 @@ worker.onmessage = ({data}) => {
     const selected = firstLoad ? initial.get('region') || '' : $('#region').value;
     $('#region').replaceChildren(new Option('جميع المناطق',''), ...manifest.regions.map(x=>new Option(x,x)));
     $('#region').value=manifest.regions.includes(selected)?selected:'';
-    $('#notice').textContent = Date.now()-Date.parse(manifest.generatedAt)>36*3600000 ? 'مضى أكثر من يوم ونصف على آخر تحديث. راجع المصدر الرسمي لأحدث الإعلانات والمواعيد.' : 'الفهرس كامل بحسب آخر جلب ناجح. وقت التحديث بتوقيت السعودية، والمدة المتبقية تقريبية؛ الإعلان الرسمي هو المرجع.';
+    $('#notice').textContent = 'المزامنة مع إحكام متوقفة. هذه آخر نسخة منشورة، وتاريخ تحديثها: ' + $('#updated').textContent + ' بتوقيت السعودية. راجع إحكام لأحدث الإعلانات والمواعيد.';
     search();
   } else if(data.type === 'results') render(data);
   else if(data.type === 'error') {
     refreshing=false; $('#cards').setAttribute('aria-busy','false');
-    $('#notice').textContent=ready?'تعذّر فحص التحديث؛ يبقى الفهرس المحمّل متاحًا.':'تعذّر تحميل الفهرس. اضغط «البحث عن إعلان» لإعادة المحاولة، أو راجع إحكام.';
+    $('#notice').textContent=ready?'تعذّر إعادة تحميل النسخة المنشورة؛ يبقى الفهرس المحمّل متاحًا، والمزامنة مع إحكام متوقفة.':'تعذّر تحميل الفهرس. اضغط «البحث عن إعلان» لإعادة المحاولة، أو راجع إحكام.';
   }
 };
 worker.onerror=()=>{refreshing=false;$('#notice').textContent='تعذّر تشغيل البحث. أعد تحميل الصفحة أو راجع المصدر الرسمي.'};
@@ -72,4 +72,3 @@ $('#prev').onclick=()=>{current--;search()}; $('#next').onclick=()=>{current++;s
 $('#close-guide').onclick=()=>$('#guide-dialog').close();
 $('#guide-dialog').addEventListener('click', e=>{if(e.target===$('#guide-dialog'))$('#guide-dialog').close()});
 initialize();
-setInterval(()=>{if(document.visibilityState==='visible'&&!refreshing)initialize()},300000);
